@@ -132,7 +132,7 @@ def send_email_alert(message: str):
 
 
 def notify(alerts):
-    """Prompt notification if any value from new_data is more than the threshold."""
+    """Prompt notification if any value from new_data is less than the threshold."""
     if not alerts:
         print(f"Notification: No value in new_data is more than {THRESHOLD}.\n")
         return
@@ -145,7 +145,7 @@ def notify(alerts):
         lines.append(line)
     print("============================================================\n")
 
-    send_email_alert("\n".join(lines))
+    # send_email_alert("\n".join(lines))
 
 
 def merge_data(existing: pd.DataFrame, new_data: pd.DataFrame) -> pd.DataFrame:
