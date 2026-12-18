@@ -15,16 +15,67 @@ THRESHOLD = 1.5
 NUMERIC_COLUMNS = ["Open", "High", "Low", "Close", "Adj Close"]
 
 
-def fetch_new_data(ticker: str) -> pd.DataFrame:
-    """Retrieve the latest 1 day of data for the given ticker from Yahoo Finance."""
-    tk = yf.Ticker(ticker)
-    df = tk.history(period="1d", interval="1d", auto_adjust=False)
-    if df.empty:
-        raise ValueError(f"No data returned from Yahoo Finance for ticker '{ticker}'")
-    df = df.reset_index()
-    df["Date"] = pd.to_datetime(df["Date"])
-    print(f"Fetched new_data for {ticker}:\n{df.to_string(index=False)}\n")
-    return df
+def fetch_new_data(
+    ticker: str,
+    max_retries: int = 5,
+    base_delay: int = 5
+) -> pd.DataFrame:
+
+    """Retrieve the latest 1 day of data with retry handling."""
+
+    for attempt in range(max_retries):
+
+        try:
+            print(
+                f"Fetching {ticker} "
+                f"(Attempt {attempt + 1}/{max_retries})"
+            )
+
+            tk = yf.Ticker(ticker)
+
+            df = tk.history(
+                period="1d",
+                interval="1d",
+                auto_adjust=False,
+                timeout=30
+            )
+
+            if df.empty:
+                raise ValueError(
+                    f"No data returned for ticker '{ticker}'"
+                )
+
+            df = df.reset_index()
+            df["Date"] = pd.to_datetime(df["Date"])
+
+            print(
+                f"Fetched new_data for {ticker}:\n"
+                f"{df.to_string(index=False)}\n"
+            )
+
+            return df
+
+        except Exception as e:
+
+            if attempt == max_retries - 1:
+                raise RuntimeError(
+                    f"Failed to fetch {ticker} "
+                    f"after {max_retries} attempts: {e}"
+                ) from e
+
+            delay = (
+                base_delay * (2 ** attempt)
+                + random.uniform(1, 5)
+            )
+
+            print(
+                f"Request failed: {e}\n"
+                f"Retrying in {delay:.2f} seconds..."
+            )
+
+            time.sleep(delay)
+
+    return pd.DataFrame()
 
 
 def load_existing_data(path: str) -> pd.DataFrame:
