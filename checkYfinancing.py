@@ -5,7 +5,7 @@ import pandas as pd
 import yfinance as yf
 from email.message import EmailMessage
 from dotenv import load_dotenv
-
+import random
 load_dotenv()
 
 # Configuration
